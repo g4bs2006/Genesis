@@ -307,7 +307,10 @@ function PrevistoReal({ conta: c }: { conta: ContaDoCiclo }) {
             Previsto: a conta acima. Real: a soma dos seus lançamentos, logo abaixo.
           </Text>
         </VStack>
-        {largo ? (
+        {/* sem lançamento, a coluna "real" seria toda R$ 0 e a diferença toda negativa: só confunde */}
+        {(lancamentos.data ?? []).length === 0 ? (
+          <Text color="secondary">Lance abaixo o que vendeu e gastou de verdade para comparar com o previsto.</Text>
+        ) : largo ? (
           <Table<LinhaComparacao>
             data={linhas}
             idKey="id"

@@ -44,7 +44,11 @@ export function Moldura() {
   // título da aba do navegador acompanha a página (e o leitor de tela anuncia)
   useEffect(() => {
     const item = [...navegacao.produtor.desktop, ...navegacao.desenvolvedor.desktop].find((i) => i.rota === pathname)
-    const extra: Record<string, string> = { '/laboratorio/alface': 'Laboratório da alface' }
+    const extra: Record<string, string> = {
+      '/laboratorio/alface': 'Laboratório da alface',
+      '/visor': 'Visor',
+      '/ajustes': 'Ajustes',
+    }
     const nome = item?.rotulo ?? extra[pathname]
     document.title = nome ? `${nome} · Genesis` : 'Genesis'
   }, [pathname])

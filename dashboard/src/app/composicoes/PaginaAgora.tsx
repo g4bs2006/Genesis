@@ -15,10 +15,8 @@ import { CardAlface } from '@/modules/alface'
 import { LucroPrevisto } from '@/modules/dinheiro'
 import {
   fraseDeEstado,
-  GRUPOS_CELULAR,
   curvaDoCiclo,
   useEstufaAtual,
-  VARIAVEIS_DESKTOP,
   useJanela,
   useResumoCiclo,
   type Estufa,
@@ -31,6 +29,7 @@ import { formatarData, formatarHora, formatarNumero } from '@/shared/lib/formata
 import { ControleReproducao } from './ControleReproducao'
 import { CardGrupo } from './CardGrupo'
 import { CardVariavelDesktop } from './CardVariavelDesktop'
+import { gruposCelular, variaveisDesktop } from './variaveis'
 import { GraficosAbas } from './GraficosAbas'
 import { CurvaCrescimento } from '@/shared/design-system/graficos/CurvaCrescimento'
 import { useTelaLarga } from '@/shared/hooks/useTelaLarga'
@@ -54,7 +53,7 @@ function Agora({ estufa }: { estufa: Estufa }) {
       <Frase estufa={estufa} passos={passos} />
       <CardAlface estufa={estufa} leitura={atual.leitura} recentes={passos.slice(-6).map((p) => p.leitura)} />
       <Grid columns={2} gap={3}>
-        {GRUPOS_CELULAR.map((g) => (
+        {gruposCelular(atual).map((g) => (
           <CardGrupo key={g.id} grupo={g} passo={atual} passos={passos} />
         ))}
       </Grid>
@@ -90,7 +89,7 @@ function AgoraDesktop({ estufa, passos, atual }: { estufa: Estufa; passos: Passo
         />
         <VStack gap={3}>
           <section className={css.cards}>
-            {VARIAVEIS_DESKTOP.map((vs) => (
+            {variaveisDesktop(atual).map((vs) => (
               <CardVariavelDesktop key={vs.join('-')} variaveis={vs} passo={atual} passos={passos} />
             ))}
           </section>
@@ -156,7 +155,8 @@ function Colheita({ estufa, passo }: { estufa: Estufa; passo: Passo }) {
 }
 
 function Frase({ estufa, passos }: { estufa: Estufa; passos: Passo[] }) {
-  const { titulo, apoio } = fraseDeEstado(passos, estufa.controlador)
+  const alerta = useAlertaEstavel(passos)
+  const { titulo, apoio } = fraseDeEstado(passos, estufa.controlador, alerta.aberto ? alerta.ultimo : null)
   return (
     <VStack gap={1}>
       <Heading level={1}>{titulo}</Heading>

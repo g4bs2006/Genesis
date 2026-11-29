@@ -92,5 +92,7 @@ describe('formatar', () => {
   it('reais com e sem centavos', () => {
     expect(formatarReais(1234.5)).toMatch(/^R\$\s1\.234,50$/)
     expect(formatarReaisCurto(1234.5)).toMatch(/^R\$\s1\.235$/)
+    expect(formatarReais(-579.24)).toMatch(/^−R\$\s579,24$/)
+    expect(formatarReaisCurto(-515)).toMatch(/^−R\$\s515$/)
   })
 })

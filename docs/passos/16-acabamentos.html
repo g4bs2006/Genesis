@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 · Acabamentos para a apresentação · Genesis</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <div class="olho">Passo 16 · Dashboard · 28/11/2026</div>
+  <h1>Acabamentos para a apresentação</h1>
+  <p class="resumo">A fase 2 ficou para depois: o projeto é apresentado em 30/11 só com a fase 1. Uma volta por todas as telas do site (computador, celular, Visor, tema claro e escuro) levantou 12 acabamentos. Onze foram corrigidos aqui. O primeiro, a história que o site conta sobre a nota, ficou para o Gabriel decidir.</p>
+
+  <h2>O que foi feito</h2>
+  <ul>
+    <li><strong>A fase 2 parou.</strong> A pesquisa da solução nutritiva (números do Heinen, efeito de pH e EC no crescimento) ficou guardada em <a href="../fase-2-pesquisa.md">docs/fase-2-pesquisa.md</a>.</li>
+    <li><strong>Bugs corrigidos:</strong>
+      <ul>
+        <li>o topo do Agora dizia "Tudo na faixa" com um alerta aberto logo abaixo;</li>
+        <li>os valores negativos em reais apareciam em três formatos diferentes;</li>
+        <li>as faixas dos atuadores passavam da borda do gráfico;</li>
+        <li>o "Previsto × real" ficava todo vermelho quando não havia lançamentos.</li>
+      </ul>
+    </li>
+    <li><strong>A solução nutritiva fixa saiu da frente.</strong> Valor fixo não vira cartão nem aba de gráfico. Na Modelo, as entradas e saídas que a fase 1 não usa aparecem apagadas.</li>
+    <li><strong>Para o dia da apresentação:</strong>
+      <ul>
+        <li>"Começar no dia" na Vitrine;</li>
+        <li>o título da aba no Visor;</li>
+        <li>o cabeçalho do Treino sem contradição;</li>
+        <li>Ajustes fora do menu do Produtor.</li>
+      </ul>
+    </li>
+    <li><strong>As gravações da semente 9 foram regravadas a R$ 1,28/kWh</strong> e reenviadas à nuvem, para a nota do site bater com a página Dinheiro.</li>
+  </ul>
+
+  <h2>Por quê</h2>
+  <div class="decisao">
+    <div class="rotulo">Decisão do Gabriel · só a fase 1 na apresentação</div>
+    <p>Faltam dois dias. A fase 2 precisava de mais pesquisa (o lado baixo de pH e EC não tem número publicado que sirva) e de uma noite de treino. Melhor apresentar a fase 1 bem acabada e entendida por dentro.</p>
+  </div>
+  <div class="decisao">
+    <div class="rotulo">Decisão · esconder o que é fixo pelo dado, não pelo código</div>
+    <p>Os cartões de pH, EC, água e reservatório somem quando a gravação marca esses valores como "exemplo" (o campo <code>exemplos</code> do contrato). Isso não é uma regra "fase 1" escrita no código. Quando a fase 2 gravar a solução de verdade, a marca some e os cartões voltam sozinhos.</p>
+    <p>Alternativas descartadas:</p>
+    <ul>
+      <li>apagar os cartões: daria retrabalho na fase 2;</li>
+      <li>manter os cartões com a etiqueta "valor fixo": no celular e no Visor eles ocupavam 3 dos 4 lugares, e a umidade, que é o que mais sai da faixa, ficava de fora.</li>
+    </ul>
+  </div>
+  <div class="decisao">
+    <div class="rotulo">Decisão · apagar, não esconder, na rede</div>
+    <p>Na página Modelo, as 6 entradas da solução e as 4 saídas de solução continuam no desenho, só que fracas e sem ligações. Esconder mudaria a arquitetura mostrada: a rede é mesmo 20 → 32 → 32 → 8. Elas também saem do "o que mais pesou": uma entrada que nunca muda só soma uma constante, e aparecer como "nível pesou +1,5 p.p." enganava.</p>
+  </div>
+  <div class="decisao">
+    <div class="rotulo">Decisão · regravar só a semente 9, em pasta nova</div>
+    <p>O site mostra as gravações da semente 9 (passo 09). O <code>treino/reavaliar.py</code> ganhou a opção <code>--tarifa-atual</code>.</p>
+    <ul>
+      <li>As conferências normais (refazer o g1 e comparar passo a passo com a gravação original) divergem de propósito, porque a tarifa é entrada da rede (passo 15).</li>
+      <li>Por isso, nesse modo, o g1 vem da reavaliação anterior (o mesmo campeão) e os passos não são comparados.</li>
+      <li>A saída vai para <code>treino/reavaliacoes/tarifa128/</code>, sem apagar a reavaliação a R$ 0,85.</li>
+    </ul>
+  </div>
+
+  <h2>Números</h2>
+  <p>Semente 9, clima da gravação, ciclo de 35 dias, 1000 pés, R$ 1,28/kWh.</p>
+  <ul>
+    <li>A nota vem de <code>treino/reavaliar.py --tarifa-atual</code>.</li>
+    <li>A sobra é a conta da página Dinheiro (preços padrão), lida em "Estufas lado a lado".</li>
+    <li>"Nota a 0,85" é a gravação anterior (passo 09).</li>
+  </ul>
+  <table>
+    <tr><th>Quem</th><th>Nota a 0,85</th><th>Nota a 1,28</th><th>Sobra (Dinheiro)</th><th>Energia (kWh)</th><th>Massa (g/pé)</th><th>Fora da faixa</th></tr>
+    <tr><td>Geração 1</td><td>−515</td><td>−734</td><td>1.172</td><td>518</td><td>253</td><td>84,2%</td></tr>
+    <tr><td>Geração 75</td><td>976</td><td>772</td><td>1.141</td><td>521</td><td>247</td><td>52,9%</td></tr>
+    <tr><td>Geração 158</td><td>1.080</td><td>839</td><td>1.174</td><td>509</td><td>251</td><td>49,4%</td></tr>
+    <tr><td>Regras fixas</td><td>420</td><td>353</td><td>1.641</td><td>157</td><td>254</td><td>75,5%</td></tr>
+    <tr><td>Sem controle</td><td>−8.462</td><td>−8.462</td><td>−330</td><td>0</td><td>8</td><td>99,9%</td></tr>
+  </table>
+
+  <h2>Gráficos</h2>
+  <figure>
+    <img src="imagens/16-nota-e-sobra.png" alt="Nota e sobra por controlador a R$ 1,28/kWh">
+    <figcaption>Nota (azul) e sobra em dinheiro (cinza) de cada controlador. Olhe as regras fixas: a maior sobra e uma das menores notas. Elas gastam um terço da energia do campeão, mas deixam a estufa fora da faixa 75% do tempo, e a nota cobra por isso. A diferença entre a barra cinza e a azul é a punição. Gerado por <code>docs/passos/imagens/gerar.py</code>.</figcaption>
+  </figure>
+
+  <h2>O que deu errado ou surpreendeu</h2>
+  <ul>
+    <li><strong>As regras fixas sobram mais dinheiro que o campeão:</strong> R$ 1.641 contra R$ 1.174. O campeão só vence na nota, porque a nota pune o tempo fora da faixa. Para a apresentação, isso pede uma resposta pronta: o que a punição representa e por que ela vale dinheiro. Ficou com o Gabriel.</li>
+    <li><strong>O título contradizia o alerta.</strong> O título exige que a mesma variável fique fora da faixa por dois passos. O alerta exige só que haja algum alerta nos dois passos, e fica aberto um pouco depois de resolvido. Medido no navegador: 1 contradição em 25 s de reprodução. Agora o título considera o alerta que está na tela.</li>
+    <li><strong>O CDN segurou o índice velho.</strong> Depois do envio, a URL do índice ainda devolveu as notas antigas por um tempo (cabeçalho <code>max-age=60</code>). Com um parâmetro na URL, já vinham as novas.</li>
+    <li><strong>O recarregamento a quente do Vite enganou a checagem.</strong> Com um módulo velho na memória, "Começar no dia" parecia não salvar. Reiniciar o servidor resolveu: o código estava certo.</li>
+  </ul>
+
+  <h2>Como reproduzir</h2>
+<pre><code>.venv\Scripts\python.exe -m treino.reavaliar --tarifa-atual treino/saidas/fase1-semente9-20261124
+.venv\Scripts\python.exe -m treino.nuvem --uma-vez treino/reavaliacoes/tarifa128/fase1-semente9-20261124
+.venv\Scripts\python.exe docs/passos/imagens/gerar.py
+cd dashboard
+npm run typecheck
+npm run lint
+npm test
+npm run e2e</code></pre>
+  <p>Resultados: 72 testes do dashboard, 33 e2e (25 pulados, os de "só desktop" ou "só celular") e 30 testes do Python passando.</p>
+
+  <h2>Em aberto</h2>
+  <ul>
+    <li>Como contar a nota contra a sobra na apresentação (item 1, com o Gabriel).</li>
+    <li>"CO₂ abaixo da faixa: 400 ppm": o valor é 399,6, mostrado arredondado igual ao limite da faixa.</li>
+    <li>As sementes 7 e 8 não foram regravadas (o site não as mostra).</li>
+    <li>A curva de aprendizado e as notas por geração são do treino, a R$ 0,85: são o histórico e ficam como estão.</li>
+    <li>O modelo ao vivo na apresentação: o treino ao vivo já funciona (<code>docs/plano.md</code>).</li>
+    <li>A fase 2: <a href="../fase-2-pesquisa.md">docs/fase-2-pesquisa.md</a>.</li>
+  </ul>
+
+  <h2>Links</h2>
+  <ul>
+    <li>Branch <code>acabamentos-apresentacao</code>; passos anteriores: <a href="15-resultado-fase-1.html">15</a> (tarifa) e <a href="09-dados-reais.html">09</a> (reavaliação).</li>
+    <li>Código:
+      <ul>
+        <li><code>dashboard/src/modules/estufa/domain/agora.ts</code>;</li>
+        <li><code>dashboard/src/app/composicoes/variaveis.ts</code>;</li>
+        <li><code>dashboard/src/shared/design-system/graficos/DiagramaRede.tsx</code>;</li>
+        <li><code>dashboard/src/app/composicoes/PaginaModelo.tsx</code>;</li>
+        <li><code>dashboard/src/app/composicoes/PaginaVitrine.tsx</code>;</li>
+        <li><code>treino/reavaliar.py</code>.</li>
+      </ul>
+    </li>
+  </ul>
+</main>
+</body>
+</html>

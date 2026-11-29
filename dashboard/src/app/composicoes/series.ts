@@ -5,6 +5,7 @@
 import { FAIXAS, valorDe, valorExibido, type Passo, type Variavel } from '@/modules/estufa'
 import type { MarcaAcao, Serie, TrilhaAcao } from '@/shared/design-system/graficos/GraficoSerie'
 import { formatarNumero } from '@/shared/lib/formatar'
+import { ehExemplo } from './variaveis'
 
 export type Painel = {
   titulo: string
@@ -93,7 +94,19 @@ function painel(
   }
 }
 
+/** As variáveis de cada aba que pode sumir quando o valor é fixo (a solução na fase 1). */
+const VARIAVEIS_DA_ABA: Partial<Record<string, Variavel[]>> = {
+  'ph-ec': ['ph', 'ec'],
+  agua: ['temperaturaAgua', 'nivel'],
+}
+
+/** As abas do Histórico, sem as de valor fixo: uma linha reta não conta nada. */
 export function abasDoHistorico(passos: Passo[]): Aba[] {
+  const ultimo = passos.at(-1)
+  return todasAsAbas(passos).filter((a) => !(ultimo && VARIAVEIS_DA_ABA[a.id]?.every((v) => ehExemplo(ultimo, v))))
+}
+
+function todasAsAbas(passos: Passo[]): Aba[] {
   const fora: Serie = {
     nome: 'fora',
     cor: 'var(--serie-cinza)',

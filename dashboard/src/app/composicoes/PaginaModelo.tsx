@@ -35,6 +35,7 @@ import { DiagramaRede } from '@/shared/design-system/graficos/DiagramaRede'
 import { rotuloEixo } from '@/shared/design-system/graficos/estilo'
 import { useAtraso } from '@/shared/hooks/useAtraso'
 import { formatarNumero } from '@/shared/lib/formatar'
+import { apagadasDaRede, ehExemplo } from './variaveis'
 
 export function PaginaModelo() {
   const modelos = useModelos()
@@ -141,6 +142,9 @@ const CONTROLES: {
   },
 ]
 
+/** Sliders da solução: na fase 1 mexer neles só muda uma constante que a rede nunca viu variar. */
+const CONTROLES_DA_SOLUCAO = new Set<ChaveControle>(['ph', 'ec', 'nivel'])
+
 /** O diagrama em cima; embaixo, "o que mais pesou" (usa as mesmas entradas). */
 function RedePorDentro({ modelo, estufa }: { modelo: Modelo; estufa: Estufa }) {
   const { passos } = useJanela(estufa.id)
@@ -150,6 +154,10 @@ function RedePorDentro({ modelo, estufa }: { modelo: Modelo; estufa: Estufa }) {
   const [saida, setSaida] = useState(0)
   const brutos = manual ?? seguidos
   const esboco = useAtraso(!brutos)
+  const ultimo = passos.at(-1)
+  const solucaoFixa = !!ultimo && ehExemplo(ultimo, 'ph')
+  const { entradas: entradasApagadas, saidas: saidasApagadas } = apagadasDaRede(ultimo)
+  const controles = solucaoFixa ? CONTROLES.filter((c) => !CONTROLES_DA_SOLUCAO.has(c.chave)) : CONTROLES
 
   // fatiar os pesos só quando o modelo muda (são ~2 mil números)
   const fatias = useMemo(() => {
@@ -179,7 +187,9 @@ function RedePorDentro({ modelo, estufa }: { modelo: Modelo; estufa: Estufa }) {
 
   const entradas = brutos ? normalizar(brutos) : null
   const ativacoes = entradas ? propagar(modelo, entradas) : null
-  const contribuicoes = entradas ? atribuicao(modelo, entradas, saida) : null
+  const contribuicoes = entradas
+    ? atribuicao(modelo, entradas, saida).map((v, i) => (entradasApagadas.includes(i) ? 0 : v))
+    : null
   const saidas = ativacoes?.at(-1) ?? []
 
   return (
@@ -201,11 +211,15 @@ function RedePorDentro({ modelo, estufa }: { modelo: Modelo; estufa: Estufa }) {
           <Text type="supporting" color="secondary">
             {manual
               ? 'Mexa e veja a rede reagir; o resto fica no último valor seguido.'
-              : `As leituras de ${estufa.nome} entram à esquerda e viram as 8 ações à direita, ao vivo.`}
+              : `As leituras de ${estufa.nome} entram à esquerda e viram as ações à direita, ao vivo.${
+                  solucaoFixa
+                    ? ' Apagado: o que a fase 1 não usa (a solução nutritiva ainda é um valor fixo no simulador).'
+                    : ''
+                }`}
           </Text>
           {manual && (
             <Grid columns={{ minWidth: 200, repeat: 'fit' }} gap={3}>
-              {CONTROLES.map((c) => (
+              {controles.map((c) => (
                 <Slider
                   key={c.chave}
                   label={c.rotulo}
@@ -226,6 +240,8 @@ function RedePorDentro({ modelo, estufa }: { modelo: Modelo; estufa: Estufa }) {
               pesos={fatias.map((c) => c.pesos)}
               entradas={ENTRADAS.map((e) => ({ rotulo: e.rotulo, grupo: e.grupo }))}
               saidas={SAIDAS.map((s) => s.rotulo)}
+              entradasApagadas={entradasApagadas}
+              saidasApagadas={saidasApagadas}
               rotulo={`Rede do modelo ${modelo.id} agora: ${SAIDAS.map((s, i) => `${s.rotulo} ${Math.round((saidas[i] ?? 0) * 100)}%`).join(', ')}`}
             />
           ) : esboco ? (
@@ -245,7 +261,9 @@ function RedePorDentro({ modelo, estufa }: { modelo: Modelo; estufa: Estufa }) {
               size="md"
               value={String(saida)}
               onChange={(v) => setSaida(Number(v ?? 0))}
-              options={SAIDAS.map((s, i) => ({ value: String(i), label: s.rotulo }))}
+              options={SAIDAS.flatMap((s, i) =>
+                saidasApagadas.includes(i) ? [] : [{ value: String(i), label: s.rotulo }],
+              )}
             />
           </HStack>
           {contribuicoes ? (

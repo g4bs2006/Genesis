@@ -20,6 +20,13 @@ type Props = {
   compacto?: boolean
   /** saídas a destacar com um anel vermelho (ex.: discordam da ação gravada) */
   alertas?: number[]
+  /**
+   * Entradas e saídas apagadas (ex.: a solução nutritiva na fase 1, que é
+   * fixa): desenhadas fracas e sem ligações, para a figura mostrar só por
+   * onde a decisão passa de verdade.
+   */
+  entradasApagadas?: number[]
+  saidasApagadas?: number[]
 }
 
 /** fração das ligações desenhadas em cada camada: só as mais fortes, para a figura ficar calma */
@@ -60,6 +67,8 @@ function Desenho({
   largura,
   compacto: compactoPedido = false,
   alertas = [],
+  entradasApagadas = [],
+  saidasApagadas = [],
 }: Props & { altura: number; largura: number }) {
   // estreito demais para os rótulos (celular): em vez de encolher a figura
   // inteira até a letra sumir, desenha a versão compacta na largura real
@@ -98,12 +107,14 @@ function Desenho({
   const ligacoes = pesos.flatMap((w, l) => {
     const de = ativacoes[l] ?? []
     const para = ativacoes[l + 1]?.length ?? 0
-    const todas = w.map((peso, k) => ({
-      l,
-      i: Math.floor(k / para),
-      j: k % para,
-      s: peso * (de[Math.floor(k / para)] ?? 0),
-    }))
+    const todas = w
+      .map((peso, k) => ({
+        l,
+        i: Math.floor(k / para),
+        j: k % para,
+        s: peso * (de[Math.floor(k / para)] ?? 0),
+      }))
+      .filter((t) => !(l === 0 && entradasApagadas.includes(t.i)) && !(l === L - 2 && saidasApagadas.includes(t.j)))
     const fortes = todas.sort((a, b) => Math.abs(b.s) - Math.abs(a.s)).slice(0, Math.ceil(todas.length * fracao))
     const maior = Math.abs(fortes[0]?.s ?? 0) || 1
     return fortes.map((f) => ({ ...f, forca: Math.abs(f.s) / maior }))
@@ -136,8 +147,10 @@ function Desenho({
         const { y, passo } = ys[l]!
         const r = compacto ? Math.max(1.6, Math.min(4, passo * 0.36)) : Math.max(2.5, Math.min(7, passo * 0.36))
         const saida = l === L - 1
+        const apagado = (i: number) =>
+          (l === 0 && entradasApagadas.includes(i)) || (saida && saidasApagadas.includes(i))
         return camada.map((v, i) => (
-          <g key={`${l}-${i}`}>
+          <g key={`${l}-${i}`} opacity={apagado(i) ? 0.3 : 1}>
             {/* fundo opaco: a cor do neurônio é translúcida e as linhas não devem aparecer através dela */}
             <circle cx={xDe(l)} cy={y[i]} r={r} fill="var(--cartao)" />
             <circle

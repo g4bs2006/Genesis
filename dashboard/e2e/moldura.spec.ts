@@ -67,8 +67,10 @@ test('desktop: Agora com os gráficos das últimas 24 horas', async ({ page, isM
   await expect(page.getByRole('heading', { name: 'Últimas 24 horas' })).toBeVisible()
   // no lugar do antigo "Agente × regras": quando colher
   await expect(page.getByText('Colheita', { exact: true })).toBeVisible()
-  await page.getByRole('tab', { name: 'pH e EC' }).click()
-  await expect(page.getByText('pH da solução')).toBeVisible()
+  await page.getByRole('tab', { name: 'Luz e CO₂' }).click()
+  await expect(page.getByText('CO₂ no ar')).toBeVisible()
+  // fase 1: a solução nutritiva é valor fixo, então a aba dela não aparece
+  await expect(page.getByRole('tab', { name: 'pH e EC' })).toHaveCount(0)
 })
 
 test('histórico: período, alertas e CSV', async ({ page, isMobile }) => {

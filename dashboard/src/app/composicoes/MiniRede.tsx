@@ -7,6 +7,7 @@ import { camadas, SAIDAS, type Modelo } from '@/modules/treino'
 import { DiagramaRede } from '@/shared/design-system/graficos/DiagramaRede'
 import { formatarNumero } from '@/shared/lib/formatar'
 import { fluxoNoPasso, TOLERANCIA_REDE } from './reproducao'
+import { apagadasDaRede } from './variaveis'
 
 // rótulos curtos: o diagrama pequeno não tem espaço para "reposição de água"
 const SAIDAS_CURTAS = ['exaustor', 'sombra', 'névoa', 'luz', 'A/B', 'ácido', 'água', 'bomba']
@@ -70,7 +71,10 @@ const Desenho = memo(function Desenho({ modelo, passos, passo }: { modelo: Model
         Os pesos do modelo {modelo.id} não batem com a arquitetura: sem diagrama.
       </Text>
     )
-  const { ativacoes, divergencias } = fluxo
+  const { ativacoes } = fluxo
+  const apagadas = apagadasDaRede(passos[passo])
+  // ação que o simulador não usa (solução fixa na fase 1) não conta como "≠ gravado"
+  const divergencias = fluxo.divergencias.filter((d) => !apagadas.saidas.includes(d.saida))
   return (
     <VStack gap={1}>
       <HStack gap={1} align="center">
@@ -84,6 +88,8 @@ const Desenho = memo(function Desenho({ modelo, passos, passo }: { modelo: Model
         pesos={pesos}
         saidas={SAIDAS_CURTAS}
         alertas={divergencias.map((d) => d.saida)}
+        entradasApagadas={apagadas.entradas}
+        saidasApagadas={apagadas.saidas}
         altura={150}
         rotulo={`Rede do modelo ${modelo.id} recalculada neste passo: ${SAIDAS.map((s, i) => `${s.rotulo} ${Math.round((ativacoes.at(-1)?.[i] ?? 0) * 100)}%`).join(', ')}`}
       />
