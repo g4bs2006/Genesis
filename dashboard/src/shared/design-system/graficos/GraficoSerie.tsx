@@ -205,7 +205,8 @@ function Desenho({
                       <rect
                         key={p.t}
                         x={x(p.t)}
-                        width={Math.max(1, x(p.fim) - x(p.t) + passoX)}
+                        // o "+ passoX" cobre o último passo do trecho, mas não pode passar da borda do gráfico
+                        width={Math.max(1, Math.min(w - x(p.t), x(p.fim) - x(p.t) + passoX))}
                         y={2}
                         height={ALTURA_TRILHA - 4}
                         fill={a.cor}

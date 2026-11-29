@@ -24,6 +24,9 @@ import { usePreferencias } from '@/shared/stores/preferencias'
 import { rotuloCurto, rotuloVelocidade, VELOCIDADES_REPRODUCAO } from './velocidades'
 import { useTelaLarga } from '@/shared/hooks/useTelaLarga'
 
+/** dias para começar a reprodução: o começo, o meio e perto da colheita */
+const DIAS_INICIAIS = [0, 10, 20, 30] as const
+
 type Linha = { id: string; estufa: Estufa; resumo: ResumoGravacao | undefined }
 
 export function PaginaVitrine() {
@@ -37,7 +40,7 @@ export function PaginaVitrine() {
 
 function Vitrine({ linhas }: { linhas: Linha[] }) {
   const atual = useEstufaAtual()
-  const { estufaId, escolherEstufa, trocarVelocidade } = usePreferencias()
+  const { estufaId, escolherEstufa, trocarVelocidade, diaInicialReproducao, trocarDiaInicial } = usePreferencias()
   const { estado, controle } = useRelogio()
   const numero = (v: number | undefined, casas = 0, unidade = '') =>
     v === undefined ? '—' : `${formatarNumero(v, casas)}${unidade}`
@@ -71,7 +74,7 @@ function Vitrine({ linhas }: { linhas: Linha[] }) {
                     // Text quebra a linha no celular (a descrição pura era cortada com "…")
                     <Text type="supporting" color="secondary">
                       {r
-                        ? `${numero(r.massaPorPe, 0, ' g')} por pé · ${numero(r.foraDaFaixa * 100, 1, '%')} fora da faixa · ${numero(r.energiaKwh, 0, ' kWh')} · nota R$ ${numero(r.nota)}`
+                        ? `${numero(r.massaPorPe, 0, ' g')} por pé · ${numero(r.foraDaFaixa * 100, 1, '%')} fora da faixa · ${numero(r.energiaKwh, 0, ' kWh')} · nota ${r.nota === undefined ? '—' : `${r.nota < 0 ? '−' : ''}R$ ${formatarNumero(Math.abs(r.nota))}`}`
                         : 'sem resumo do ciclo'}
                     </Text>
                   }
@@ -114,6 +117,28 @@ function Vitrine({ linhas }: { linhas: Linha[] }) {
             {rotuloVelocidade(estado?.velocidade ?? VELOCIDADES_REPRODUCAO[1])}: o ciclo de 35 dias leva{' '}
             {duracaoDoCiclo(estado?.velocidade ?? VELOCIDADES_REPRODUCAO[1])}.
           </Text>
+        </VStack>
+      </Card>
+
+      <Card>
+        <VStack gap={2}>
+          <Heading level={2}>Começar no dia</Heading>
+          <SegmentedControl
+            label="Dia do ciclo em que a reprodução começa"
+            value={String(diaInicialReproducao ?? 0)}
+            onChange={(v) => trocarDiaInicial(Number(v))}
+          >
+            {DIAS_INICIAIS.map((d) => (
+              <SegmentedControlItem key={d} value={String(d)} label={`dia ${d}`} />
+            ))}
+          </SegmentedControl>
+          <HStack gap={2} align="center" wrap="wrap">
+            <Text type="supporting" color="secondary">
+              Vale ao abrir o app: o relógio começa nesse dia, com as últimas 24 h já no gráfico. Bom para apresentar
+              com a alface grande.
+            </Text>
+            <Button label="Recarregar agora" variant="secondary" onClick={() => location.reload()} />
+          </HStack>
         </VStack>
       </Card>
 

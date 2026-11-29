@@ -10,7 +10,6 @@ import {
   estadoConfirmado,
   estadoConfirmadoDoGrupo,
   FAIXAS,
-  GRUPOS_CELULAR,
   useEstufaAtual,
   useJanela,
   valorDe,
@@ -24,7 +23,7 @@ import { useAtraso } from '@/shared/hooks/useAtraso'
 import { useWakeLock } from '@/shared/hooks/useWakeLock'
 import { formatarHora, formatarNumero } from '@/shared/lib/formatar'
 import { useAlertaEstavel } from './useAlertaEstavel'
-import { ehExemplo, faixaTexto, formatarVariavel } from './variaveis'
+import { ehExemplo, faixaTexto, formatarVariavel, gruposCelular } from './variaveis'
 import css from './PaginaVisor.module.css'
 
 /** sem leitura nova por mais que isto (relógio da parede): avisa e esmaece os números */
@@ -84,7 +83,7 @@ function Visor({ estufa }: { estufa: Estufa }) {
       </figure>
 
       <section className={css.cards} aria-label="Variáveis">
-        {GRUPOS_CELULAR.map((g) => (
+        {gruposCelular(atual).map((g) => (
           <CardVisor key={g.id} grupo={g} passo={atual} passos={passos} />
         ))}
       </section>

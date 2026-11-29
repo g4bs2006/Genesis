@@ -19,7 +19,7 @@ import type { ConfigTreino, EstadoTreino, Geracao, ResumoDaGravacao } from '../d
 import { useConfigTreino, useEstadoTreino, useGeracoes, useGravacoes, useOrigemTreino } from './dados'
 import { AvisoTreino } from './AvisoTreino'
 
-const nota = (v: number) => `R$ ${formatarNumero(v)}`
+const nota = (v: number) => `${v < 0 ? '−' : ''}R$ ${formatarNumero(Math.abs(v))}`
 
 export function PaginaTreino() {
   const estado = useEstadoTreino()
@@ -60,7 +60,9 @@ function Treino({ estado, geracoes, config }: { estado: EstadoTreino; geracoes: 
         <Text color="secondary">
           {estado.rodando ? 'Rodando' : 'Parado'} em {estado.onde} ·{' '}
           {origem === 'nuvem'
-            ? 'ao vivo, direto do treino'
+            ? estado.rodando
+              ? 'ao vivo, direto do treino'
+              : 'a última execução, salva na nuvem'
             : 'recorte de uma execução real (modo de teste, sem internet)'}
         </Text>
       </VStack>

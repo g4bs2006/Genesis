@@ -41,6 +41,11 @@ describe('fraseDeEstado', () => {
     expect(fraseDeEstado([comPh(6.4), comPh(6.6)], { tipo: 'agente', modeloId: 'g812' }).titulo).toBe('Tudo na faixa')
   })
 
+  it('com o alerta aberto, o topo nunca diz "Tudo na faixa"', () => {
+    const alerta = { variavel: 'co2', estado: 'atencao', titulo: '', feito: '' } as const
+    expect(fraseDeEstado([passoBase], { tipo: 'agente', modeloId: 'g812' }, alerta).titulo).toBe('Quase tudo na faixa')
+  })
+
   it('um ponto de atenção, como no rascunho', () => {
     expect(fraseDeEstado([comPh(6.6), comPh(6.6)], { tipo: 'agente', modeloId: 'g812' })).toEqual({
       titulo: 'Quase tudo na faixa',

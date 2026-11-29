@@ -101,10 +101,13 @@ const reaisSemCentavos = new Intl.NumberFormat('pt-BR', {
 
 /** 1234.56 → 'R$ 1.234,56'. O espaço depois de R$ é inseparável (não quebra a linha). */
 export function formatarReais(valor: number): string {
-  return reais.format(valor)
+  return comSinal(valor, reais)
 }
 
 /** Para números grandes, sem centavos: 1234.56 → 'R$ 1.235'. */
 export function formatarReaisCurto(valor: number): string {
-  return reaisSemCentavos.format(valor)
+  return comSinal(valor, reaisSemCentavos)
 }
+
+/** Negativo sempre como '−R$ 515' (sinal de menos de verdade), igual em todas as telas. */
+const comSinal = (valor: number, f: Intl.NumberFormat) => (valor < 0 ? `−${f.format(-valor)}` : f.format(valor))

@@ -150,3 +150,20 @@ eixos[1][1].set_xlabel("geração do campeão")
 eixos[0][0].legend(fontsize=9)
 fig.suptitle("O que o modelo aprendeu: os campeões salvos no clima da gravação", fontsize=12)
 salvar(fig, "09-aprendeu.png")
+
+
+# --- Passo 16: nota × sobra a R$ 1,28/kWh ----------------------------------------
+# Nota: treino/reavaliar.py --tarifa-atual na semente 9 (gravação SEMENTE_GRAVACAO).
+# Sobra: a conta da página Dinheiro com os preços padrão, lida em "Estufas lado a lado".
+quem = ["Geração 1", "Geração 75", "Geração 158", "Regras fixas"]
+nota = [-734.1, 771.8, 839.3, 352.6]
+sobra = [1172, 1141, 1174, 1641]
+x = range(len(quem))
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.bar([i - 0.2 for i in x], nota, width=0.4, color=AZUL, label="nota (sobra − punição fora da faixa)")
+ax.bar([i + 0.2 for i in x], sobra, width=0.4, color=CINZA, label="sobra em dinheiro (página Dinheiro)")
+ax.axhline(0, color="#444", linewidth=0.8)
+ax.set_xticks(list(x), quem)
+ax.set_ylabel("R$ por ciclo de 35 dias")
+ax.legend(frameon=False, loc="upper left")
+salvar(fig, "16-nota-e-sobra.png")

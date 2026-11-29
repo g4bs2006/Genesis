@@ -17,6 +17,13 @@ gravação (SEMENTE_GRAVACAO):
      Confere os passos contra a gravação original (ver TOLERANCIA);
   3. as regras fixas e "sem controle", no mesmo clima.
 
+Com --tarifa-atual (passo 16), regrava com a tarifa de hoje (controle/metricas.py,
+R$ 1,28 desde a decisão 0009) para as notas do site baterem com a página Dinheiro.
+A tarifa é ENTRADA da rede, então o campeão age diferente e as conferências
+acima divergem de propósito: o g1 vem da reavaliação anterior (o mesmo campeão,
+escolhido com a tarifa do treino) e os passos não são comparados com os originais.
+A saída vai para treino/reavaliacoes/tarifa<centavos>/<execucao>.
+
 Nada em treino/saidas/ é apagado nem sobrescrito: tudo vai para
 treino/reavaliacoes/<execucao>/ (modelos/, gravacoes/ e gravacoes/indice.json),
 no mesmo formato que o treino exporta. O nome da pasta é o da execução, então o
@@ -32,6 +39,7 @@ from pathlib import Path
 import torch
 
 from simulador.clima import clima_ameno
+from controle.metricas import PRECOS
 from treino.nuvem import escrever_json, ler_json
 from treino.rede import ControladorRede, pesos_iniciais
 from treino.treinar import (
@@ -101,11 +109,25 @@ def conferir_passos(nova: dict, original: Path) -> float | None:
     return d
 
 
-def reavaliar(pasta: Path, saida: Path) -> dict:
+def g1_da_reavaliacao(pasta: Path) -> tuple[torch.Tensor, dict]:
+    """O campeão g1 que a reavaliação anterior (tarifa do treino) já escolheu e mandou para a nuvem."""
+    anterior = Path("treino/reavaliacoes") / pasta.name / "modelos" / f"{pasta.name}-g1.json"
+    m = ler_json(anterior)
+    if m is None:
+        raise Divergencia(f"sem {anterior}: rode antes a reavaliação sem --tarifa-atual")
+    cfg = torch.load(pasta / "checkpoint.pt", weights_only=True)["cfg"]
+    return torch.tensor([m["pesos"]]), cfg
+
+
+def reavaliar(pasta: Path, saida: Path, tarifa_atual: bool = False) -> dict:
     execucao = pasta.name
-    pesos_g1, cfg = campeao_g1(pasta)
+    if tarifa_atual:
+        pesos_g1, cfg = g1_da_reavaliacao(pasta)
+        print(f"{execucao}: tarifa de R$ {PRECOS['tarifaKwh']}/kWh; g1 da reavaliação anterior, sem conferir passos")
+    else:
+        pesos_g1, cfg = campeao_g1(pasta)
+        print(f"{execucao}: geração 1 refeita, melhor R$ {cfg['melhor']} e regras R$ {cfg['regras']} (batem com geracoes.json)")
     dias = cfg["dias"]
-    print(f"{execucao}: geração 1 refeita, melhor R$ {cfg['melhor']} e regras R$ {cfg['regras']} (batem com geracoes.json)")
 
     # os campeões: g1 refeito + os salvos pelo treino, em ordem de geração
     campeoes = [(1, f"{execucao}-g1", pesos_g1, provar(pesos_g1, dias)["vence"])]
@@ -119,10 +141,11 @@ def reavaliar(pasta: Path, saida: Path) -> dict:
     indice, conferidas, maior_diferenca = [], 0, 0.0
     criadas = {r["id"]: r["criadaEm"] for r in ler_json(pasta / "gravacoes" / "indice.json") or []}
     for geracao, modelo_id, pesos, vence in campeoes:
-        if geracao == 1:  # só o g1 é modelo novo; os outros já estão na nuvem
+        if geracao == 1 and not tarifa_atual:  # só o g1 é modelo novo; os outros já estão na nuvem
             escrever_json(saida / "modelos" / f"{modelo_id}.json", modelo_contrato(modelo_id, 1, pesos, vence))
         g = gravar(ControladorRede(pesos), f"{modelo_id}-gravacao", modelo_id, dias)
-        d = conferir_passos(g, pasta / "gravacoes" / f"{g['id']}.json")
+        # com outra tarifa a rede age diferente: comparar com a gravação original não faz sentido
+        d = None if tarifa_atual else conferir_passos(g, pasta / "gravacoes" / f"{g['id']}.json")
         if d is not None:
             conferidas += 1
             maior_diferenca = max(maior_diferenca, d)
@@ -152,10 +175,14 @@ def reavaliar(pasta: Path, saida: Path) -> dict:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Reavalia os campeões salvos de uma execução, sem retreinar")
     ap.add_argument("pastas", nargs="+", type=Path, help="treino/saidas/<execucao> (uma ou mais)")
-    ap.add_argument("--saida", type=Path, default=Path("treino/reavaliacoes"))
+    ap.add_argument("--saida", type=Path, default=None)
+    ap.add_argument("--tarifa-atual", action="store_true",
+                    help="regrava com a tarifa de controle/metricas.py, sem conferir com as gravações originais")
     a = ap.parse_args(argv)
+    saida = a.saida or (Path("treino/reavaliacoes") / f"tarifa{round(PRECOS['tarifaKwh'] * 100)}"
+                        if a.tarifa_atual else Path("treino/reavaliacoes"))
     for pasta in a.pastas:
-        reavaliar(pasta, a.saida / pasta.name)
+        reavaliar(pasta, saida / pasta.name, a.tarifa_atual)
 
 
 if __name__ == "__main__":

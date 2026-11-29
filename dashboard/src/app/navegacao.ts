@@ -28,7 +28,7 @@ export const navegacao = {
       { rota: '/historico', rotulo: 'Histórico', icone: IconeHistorico },
       { rota: '/ciclo', rotulo: 'Ciclo', icone: IconeCiclo },
       { rota: '/dinheiro', rotulo: 'Dinheiro', icone: IconeDinheiro },
-      { rota: '/ajustes', rotulo: 'Ajustes', icone: IconeAjustes },
+      // Ajustes fica fora do menu até ter o que ajustar (a rota continua existindo)
     ],
     // no celular, a aba ativa ganha o ícone cheio (a cor sozinha é pouco)
     celular: [
@@ -36,7 +36,6 @@ export const navegacao = {
       { rota: '/historico', rotulo: 'Histórico', icone: IconeHistorico, iconeAtivo: IconeHistorico },
       { rota: '/ciclo', rotulo: 'Ciclo', icone: IconeCiclo, iconeAtivo: IconeCicloCheio },
       { rota: '/dinheiro', rotulo: 'Dinheiro', icone: IconeDinheiro, iconeAtivo: IconeDinheiroCheio },
-      { rota: '/ajustes', rotulo: 'Ajustes', icone: IconeAjustes, iconeAtivo: IconeAjustesCheio },
     ],
   },
   desenvolvedor: {

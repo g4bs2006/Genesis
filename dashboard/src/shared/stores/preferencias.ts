@@ -24,6 +24,8 @@ type Preferencias = {
   estufaId: string | null
   /** passos de 10 min por segundo de tela na reprodução (null = o padrão, 1 h por segundo) */
   velocidadeReproducao: number | null
+  /** dia do ciclo em que a reprodução começa ao abrir o app (null = dia 0); para apresentar com a alface já grande */
+  diaInicialReproducao: number | null
   /** o tour do modo Desenvolvedor já foi visto (aparece uma vez só) */
   tourDevVisto: boolean
   /** barra lateral do desktop recolhida numa faixa só de ícones */
@@ -32,6 +34,7 @@ type Preferencias = {
   trocarTema: (tema: Tema) => void
   escolherEstufa: (estufaId: string | null) => void
   trocarVelocidade: (passosPorSegundo: number) => void
+  trocarDiaInicial: (dia: number) => void
   marcarTourDev: () => void
   recolherBarra: (recolhida: boolean) => void
 }
@@ -43,12 +46,14 @@ export const usePreferencias = create<Preferencias>()(
       tema: 'sistema',
       estufaId: null,
       velocidadeReproducao: null,
+      diaInicialReproducao: null,
       tourDevVisto: false,
       barraRecolhida: false,
       trocarModo: (modo) => set({ modo }),
       trocarTema: (tema) => set({ tema }),
       escolherEstufa: (estufaId) => set({ estufaId }),
       trocarVelocidade: (velocidadeReproducao) => set({ velocidadeReproducao }),
+      trocarDiaInicial: (diaInicialReproducao) => set({ diaInicialReproducao }),
       marcarTourDev: () => set({ tourDevVisto: true }),
       recolherBarra: (barraRecolhida) => set({ barraRecolhida }),
     }),

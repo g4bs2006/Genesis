@@ -17,6 +17,17 @@ export const GRUPOS_CELULAR: Grupo[] = [
   { id: 'agua', nome: 'Água', variaveis: ['temperaturaAgua', 'nivel'] },
 ]
 
+/**
+ * A grade do celular quando a solução é valor fixo (fase 1 do treino): pH, EC
+ * e água parados não dizem nada, então entram as variáveis do ar que mudam.
+ */
+export const GRUPOS_CELULAR_SO_AR: Grupo[] = [
+  { id: 'ar', nome: 'Ar', variaveis: ['temperatura', 'vpd'] },
+  { id: 'umidade', nome: 'Umidade', variaveis: ['umidade'] },
+  { id: 'co2', nome: 'CO₂', variaveis: ['co2'] },
+  { id: 'luz', nome: 'Luz', variaveis: ['luz'] },
+]
+
 /** Os 8 cards do desktop (umidade e VPD juntos, como no rascunho). */
 export const VARIAVEIS_DESKTOP: Variavel[][] = [
   ['temperatura'],
@@ -79,11 +90,24 @@ const NOME_DO_CONTROLE: Record<Controlador['tipo'], string> = {
   nada: 'Nenhum controle está ligado.',
 }
 
-/** A frase grande do topo e a linha de apoio. */
-export function fraseDeEstado(passos: Passo[], controlador: Controlador): { titulo: string; apoio: string } {
+/**
+ * A frase grande do topo e a linha de apoio. `alertaAberto` é o alerta que a
+ * tela está mostrando: ele confirma com os dois últimos passos sem exigir que
+ * seja a mesma variável, então pode estar aberto com todas as variáveis
+ * "confirmadas ok". Sem isso, o topo dizia "Tudo na faixa" com o alerta embaixo.
+ */
+export function fraseDeEstado(
+  passos: Passo[],
+  controlador: Controlador,
+  alertaAberto: Alerta | null = null,
+): { titulo: string; apoio: string } {
   const estados = VARIAVEIS_COM_ESTADO.map((v) => estadoConfirmado(passos, v))
-  const atencao = estados.filter((e) => e === 'atencao').length
-  const risco = estados.filter((e) => e === 'risco').length
+  let atencao = estados.filter((e) => e === 'atencao').length
+  let risco = estados.filter((e) => e === 'risco').length
+  if (alertaAberto && atencao + risco === 0) {
+    if (alertaAberto.estado === 'risco') risco = 1
+    else atencao = 1
+  }
   const quem = NOME_DO_CONTROLE[controlador.tipo]
   if (risco > 0)
     return {

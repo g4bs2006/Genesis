@@ -45,11 +45,12 @@ export const origemTreino: 'exemplo' | 'nuvem' = treinoSupabase ? 'nuvem' : 'exe
 
 const fonteGravacoes = treinoSupabase ?? criarFonteGravacoesExemplo()
 
-// A velocidade escolhida na Vitrine vale desde a abertura do app.
+// A velocidade e o dia de começo escolhidos na Vitrine valem desde a abertura do app.
 // O recorte de exemplo tem 3 dias: no demo o relógio começa no 3º dia, com os gráficos de 24 h cheios.
+const preferencias = usePreferencias.getState()
 const reproducao = criarFonteEstufaReproducao(fonteGravacoes, {
-  velocidade: usePreferencias.getState().velocidadeReproducao ?? VELOCIDADE_PADRAO,
-  posicao: demo ? 2 * 144 + 87 : 0,
+  velocidade: preferencias.velocidadeReproducao ?? VELOCIDADE_PADRAO,
+  posicao: demo ? 2 * 144 + 87 : (preferencias.diaInicialReproducao ?? 0) * 144,
 })
 
 export const dependencias = {

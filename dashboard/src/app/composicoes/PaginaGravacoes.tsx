@@ -23,7 +23,6 @@ import { AlfaceImagem, aparenciaMedia, descreverPlanta } from '@/modules/alface'
 import {
   estadoDoGrupo,
   FAIXAS,
-  GRUPOS_CELULAR,
   massaNoDia,
   valorDe,
   valorExibido,
@@ -43,6 +42,7 @@ import { useAtraso } from '@/shared/hooks/useAtraso'
 import { formatarData, formatarHora, formatarNumero } from '@/shared/lib/formatar'
 import { MiniRede } from './MiniRede'
 import css from './PaginaGravacoes.module.css'
+import { gruposCelular } from './variaveis'
 import {
   alternar,
   andar,
@@ -391,7 +391,7 @@ function Instante({ passos, massaPorDia, passo }: { passos: Passo[]; massaPorDia
         largura={160}
       />
       <span className={css.medidores}>
-        {GRUPOS_CELULAR.map((g) => (
+        {gruposCelular(atual).map((g) => (
           <Medidor key={g.id} grupo={g} passo={atual} />
         ))}
       </span>
